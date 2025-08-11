@@ -27,7 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.cap.mvi_demo.R
-import com.cap.mvi_demo.core.common.Dimensions
+import com.cap.mvi_demo.ui.theme.Dimensions
 import com.cap.mvi_demo.core.presentation.components.LoadingButton
 import com.cap.mvi_demo.core.presentation.components.ValidatedTextField
 import com.cap.mvi_demo.core.presentation.components.ErrorDisplay

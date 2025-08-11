@@ -1,98 +1,38 @@
-/**
- * Domain layer entities representing core business objects
- * These are pure business logic with no external dependencies
- */
 package com.cap.mvi_demo.features.auth.domain.entities
 
-import kotlinx.serialization.Serializable
-
 /**
- * User entity representing authenticated user
- * Contains business rules and validation logic
+ * User domain entity following Clean Architecture principles
+ * Represents a user in the business domain
  */
-@Serializable
 data class User(
-    val userId: Int,
-    val roleId: Int,
+    val id: String,
+    val userId: String = id, // Alias for backward compatibility
     val name: String,
     val email: String,
-    val points: Int,
-    val lastVisit: String,
-    val lastScrId: String,
-    val subscriber: Int,
-    val modules: String,
-    val notes: String,
-    val surveys: String,
-    val hwScore: String,
-    val hwPrevScore: String,
-    val streak: String,
-    val wkDays: String,
-    val wkHours: String,
-    val isCoach: Boolean,
-    val noOfVisits: Int,
-    val actKeys: List<String> = emptyList(),
-    val bkMrkScrs: List<String> = emptyList()
+    val roleId: Int = 0,
+    val points: Int = 0,
+    val lastVisit: String = "",
+    val isSubscriber: Boolean = false,
+    val profileImageUrl: String? = null,
+    val isEmailVerified: Boolean = false,
+    val isCoach: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis(),
+    val lastLoginAt: Long? = null
 ) {
-    /**
-     * Business rule: Check if user has coaching privileges
-     */
-    fun hasCoachingAccess(): Boolean = isCoach
+    fun getDisplayName(): String = name.ifBlank { email.substringBefore('@') }
 
-    /**
-     * Business rule: Check if user is an active subscriber
-     */
-    fun isActiveSubscriber(): Boolean = subscriber > 0
+    fun hasProfileImage(): Boolean = !profileImageUrl.isNullOrBlank()
 
-    /**
-     * Business rule: Get user display name with fallback
-     */
-    fun getDisplayName(): String = name.ifEmpty { email.substringBefore("@") }
-}
-
-/**
- * Authentication credentials value object
- * Ensures immutability and validation
- */
-@JvmInline
-value class Email(val value: String) {
-    init {
-        require(value.isNotBlank()) { "Email cannot be blank" }
-        require(value.matches(EMAIL_REGEX)) { "Invalid email format" }
-    }
+    fun isActive(): Boolean = lastLoginAt != null &&
+        (System.currentTimeMillis() - lastLoginAt) < ACTIVE_THRESHOLD_MS
 
     companion object {
-        private val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+        private const val ACTIVE_THRESHOLD_MS = 30L * 24 * 60 * 60 * 1000 // 30 days
+
+        fun createEmpty(): User = User(
+            id = "",
+            name = "",
+            email = ""
+        )
     }
 }
-
-@JvmInline
-value class Password(val value: String) {
-    init {
-        require(value.isNotBlank()) { "Password cannot be blank" }
-    }
-}
-
-/**
- * Authentication tokens value objects
- */
-@JvmInline
-value class AccessToken(val value: String) {
-    init {
-        require(value.isNotBlank()) { "Access token cannot be blank" }
-    }
-}
-
-@JvmInline
-value class RefreshToken(val value: String) {
-    init {
-        require(value.isNotBlank()) { "Refresh token cannot be blank" }
-    }
-}
-
-/**
- * Login credentials combining email and password
- */
-data class LoginCredentials(
-    val email: Email,
-    val password: Password
-)

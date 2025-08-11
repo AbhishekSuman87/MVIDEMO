@@ -4,7 +4,8 @@
  */
 package com.cap.mvi_demo.core.di
 
-import com.cap.mvi_demo.core.common.AppConstants
+import com.cap.mvi_demo.BuildConfig
+import com.cap.mvi_demo.core.constants.AppConstants
 import com.cap.mvi_demo.features.auth.data.api.AuthApiService
 import dagger.Module
 import dagger.Provides
@@ -46,7 +47,7 @@ object NetworkModule {
     @Singleton
     fun provideHttpLoggingInterceptor(): HttpLoggingInterceptor {
         return HttpLoggingInterceptor().apply {
-            level = if (com.cap.mvi_demo.BuildConfig.DEBUG) {
+            level = if (BuildConfig.DEBUG) {
                 HttpLoggingInterceptor.Level.BODY
             } else {
                 HttpLoggingInterceptor.Level.NONE

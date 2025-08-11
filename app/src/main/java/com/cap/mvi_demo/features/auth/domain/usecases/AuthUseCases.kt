@@ -114,13 +114,13 @@ class LogoutUserUseCase @Inject constructor(
 
             // Clear local data (always succeeds)
             tokenRepository.clearTokens().getOrThrow()
-            userRepository.clearUserData().getOrThrow()
+            userRepository.deleteUser().getOrThrow()
 
             Result.success(Unit)
         } catch (exception: Exception) {
             // Even if local cleanup fails, ensure tokens are cleared
             tokenRepository.clearTokens()
-            userRepository.clearUserData()
+            userRepository.deleteUser()
             Result.success(Unit)
         }
     }

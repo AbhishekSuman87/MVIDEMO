@@ -4,9 +4,9 @@
  */
 package com.cap.mvi_demo.features.auth.domain.usecases
 
-import com.cap.mvi_demo.core.common.AppConstants
-import com.cap.mvi_demo.core.common.ErrorMessages
-import com.cap.mvi_demo.core.domain.exceptions.ValidationResult
+import com.cap.mvi_demo.core.constants.AppConstants
+import com.cap.mvi_demo.core.constants.ErrorMessages
+import com.cap.mvi_demo.core.domain.validation.ValidationResult
 import com.cap.mvi_demo.core.domain.exceptions.DomainException
 import com.cap.mvi_demo.core.domain.usecases.UseCase
 import com.cap.mvi_demo.features.auth.domain.entities.LoginCredentials
@@ -17,6 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+
+
 
 /**
  * Reusable validation builder following Builder Pattern
@@ -74,7 +76,7 @@ class ValidateLoginCredentialsUseCase @Inject constructor() : UseCase<ValidateLo
         val result = ValidationBuilder()
             .validateNotEmpty(input.email, ErrorMessages.EMAIL_REQUIRED_MESSAGE)
             .validateEmail(input.email, ErrorMessages.INVALID_EMAIL_FORMAT_MESSAGE)
-            .validateMaxLength(input.email, AppConstants.MAX_EMAIL_LENGTH, "Email")
+            .validateMaxLength(input.email, AppConstants.EMAIL_MAX_LENGTH, "Email")
             .validateNotEmpty(input.password, ErrorMessages.PASSWORD_REQUIRED_MESSAGE)
             .validatePasswordLength(input.password, ErrorMessages.PASSWORD_TOO_SHORT_MESSAGE)
             .validateMaxLength(input.password, AppConstants.MAX_PASSWORD_LENGTH, "Password")

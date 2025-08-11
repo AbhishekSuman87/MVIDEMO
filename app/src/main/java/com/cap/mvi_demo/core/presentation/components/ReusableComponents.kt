@@ -27,7 +27,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.cap.mvi_demo.core.common.Dimensions
+import com.cap.mvi_demo.ui.theme.Dimensions
 import com.cap.mvi_demo.core.domain.exceptions.DomainException
 import com.cap.mvi_demo.ui.theme.MVI_demoTheme
 

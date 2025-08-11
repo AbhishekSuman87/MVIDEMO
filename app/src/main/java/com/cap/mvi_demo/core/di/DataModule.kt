@@ -11,7 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.Room
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import com.cap.mvi_demo.core.common.AppConstants
+import com.cap.mvi_demo.core.constants.AppConstants
 import com.cap.mvi_demo.core.data.database.AppDatabase
 import com.cap.mvi_demo.features.auth.data.repository.AuthRepositoryImpl
 import com.cap.mvi_demo.features.auth.data.repository.DataStoreTokenRepository

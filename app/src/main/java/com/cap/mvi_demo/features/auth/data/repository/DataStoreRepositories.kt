@@ -13,9 +13,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import com.cap.mvi_demo.features.auth.domain.repositories.UserRepository
 import com.cap.mvi_demo.features.auth.domain.repositories.TokenRepository
 import com.cap.mvi_demo.features.auth.domain.entities.User
-import com.cap.mvi_demo.features.auth.domain.entities.AccessToken
-import com.cap.mvi_demo.features.auth.domain.entities.RefreshToken
-import com.cap.mvi_demo.core.common.AppConstants
+import com.cap.mvi_demo.core.constants.AppConstants
 import com.cap.mvi_demo.core.domain.exceptions.DomainException
 import com.cap.mvi_demo.core.di.IoDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
@@ -71,6 +69,25 @@ class DataStoreUserRepository @Inject constructor(
         }
     }
 
+    override suspend fun updateUser(user: User): Result<Unit> = withContext(dispatcher) {
+        try {
+            // Update user data (same logic as saveUser for now)
+            val userJson = json.encodeToString(user)
+            dataStore.edit { preferences ->
+                preferences[USER_DATA_KEY] = userJson
+                preferences[USER_ID_KEY] = user.userId.toString()
+                preferences[USER_EMAIL_KEY] = user.email
+                preferences[USER_NAME_KEY] = user.name
+                preferences[LAST_UPDATED_KEY] = System.currentTimeMillis()
+            }
+            Result.success(Unit)
+        } catch (exception: Exception) {
+            Result.failure(DomainException.UnknownError("Failed to update user data: ${exception.message}"))
+        }
+    }
+
+    override suspend fun deleteUser(): Result<Unit> = clearUserData()
+
     /**
      * Reactive user observation using Flow
      */
@@ -83,7 +100,7 @@ class DataStoreUserRepository @Inject constructor(
         }
     }
 
-    override suspend fun clearUserData(): Result<Unit> = withContext(dispatcher) {
+    private suspend fun clearUserData(): Result<Unit> = withContext(dispatcher) {
         try {
             dataStore.edit { preferences ->
                 preferences.remove(USER_DATA_KEY)
@@ -117,14 +134,14 @@ class DataStoreTokenRepository @Inject constructor(
 ) : TokenRepository {
 
     override suspend fun saveTokens(
-        accessToken: AccessToken,
-        refreshToken: RefreshToken
+        accessToken: String,
+        refreshToken: String
     ): Result<Unit> = withContext(dispatcher) {
         try {
             val currentTime = System.currentTimeMillis()
             dataStore.edit { preferences ->
-                preferences[ACCESS_TOKEN_KEY] = accessToken.value
-                preferences[REFRESH_TOKEN_KEY] = refreshToken.value
+                preferences[ACCESS_TOKEN_KEY] = accessToken
+                preferences[REFRESH_TOKEN_KEY] = refreshToken
                 preferences[TOKEN_SAVED_AT_KEY] = currentTime
                 preferences[TOKEN_LAST_VERIFIED_KEY] = currentTime
                 preferences[TOKEN_IS_VALID_KEY] = true
@@ -135,13 +152,13 @@ class DataStoreTokenRepository @Inject constructor(
         }
     }
 
-    override suspend fun getAccessToken(): Result<AccessToken?> = withContext(dispatcher) {
+    override suspend fun getAccessToken(): Result<String?> = withContext(dispatcher) {
         try {
             val preferences = dataStore.data.first()
             val token = preferences[ACCESS_TOKEN_KEY]
 
             if (token != null && isTokenStillValid(preferences)) {
-                Result.success(AccessToken(token))
+                Result.success(token)
             } else {
                 Result.success(null)
             }
@@ -150,13 +167,13 @@ class DataStoreTokenRepository @Inject constructor(
         }
     }
 
-    override suspend fun getRefreshToken(): Result<RefreshToken?> = withContext(dispatcher) {
+    override suspend fun getRefreshToken(): Result<String?> = withContext(dispatcher) {
         try {
             val preferences = dataStore.data.first()
             val token = preferences[REFRESH_TOKEN_KEY]
 
             if (token != null) {
-                Result.success(RefreshToken(token))
+                Result.success(token)
             } else {
                 Result.success(null)
             }

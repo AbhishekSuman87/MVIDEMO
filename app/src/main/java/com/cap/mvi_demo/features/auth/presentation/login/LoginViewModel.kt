@@ -7,7 +7,7 @@ package com.cap.mvi_demo.features.auth.presentation.login
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cap.mvi_demo.core.domain.exceptions.DomainException
-import com.cap.mvi_demo.core.domain.exceptions.ValidationResult
+import com.cap.mvi_demo.core.domain.validation.ValidationResult
 import com.cap.mvi_demo.core.domain.exceptions.isRetryable
 import com.cap.mvi_demo.features.auth.domain.usecases.LoginUserUseCase
 import com.cap.mvi_demo.features.auth.domain.usecases.LoginResult
@@ -166,9 +166,9 @@ class LoginViewModel @Inject constructor(
         _formState.value = _formState.value.copy(isLoading = false)
 
         if (domainException.isRetryable()) {
-            _effects.send(LoginEffect.ShowError("${domainException.message} - Tap to retry"))
+            _effects.send(LoginEffect.ShowError("${domainException.message ?: "Unknown error"} - Tap to retry"))
         } else {
-            _effects.send(LoginEffect.ShowError(domainException.message))
+            _effects.send(LoginEffect.ShowError(domainException.message ?: "Unknown error"))
         }
     }
 

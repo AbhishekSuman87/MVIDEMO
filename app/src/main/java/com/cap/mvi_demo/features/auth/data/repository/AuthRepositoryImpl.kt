@@ -6,13 +6,12 @@ package com.cap.mvi_demo.features.auth.data.repository
 
 import com.cap.mvi_demo.features.auth.domain.repositories.AuthRepository
 import com.cap.mvi_demo.features.auth.domain.repositories.AuthResult
+import com.cap.mvi_demo.features.auth.domain.repositories.TokenPair
 import com.cap.mvi_demo.features.auth.domain.entities.LoginCredentials
-import com.cap.mvi_demo.features.auth.domain.entities.RefreshToken
 import com.cap.mvi_demo.features.auth.data.api.AuthApiService
 import com.cap.mvi_demo.features.auth.data.dto.toDto
 import com.cap.mvi_demo.features.auth.data.dto.toDomain
 import com.cap.mvi_demo.core.domain.exceptions.DomainException
-import com.cap.mvi_demo.core.domain.exceptions.NetworkException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -54,32 +53,105 @@ class AuthRepositoryImpl @Inject constructor(
                         Result.failure(DomainException.NetworkError("Network error: ${response.code()}"))
                     }
                 }
-            } catch (exception: IOException) {
+            } catch (_: IOException) {
                 Result.failure(DomainException.NetworkError("Network connection failed"))
             } catch (exception: Exception) {
                 Result.failure(DomainException.UnknownError(exception.message ?: "Unknown error occurred"))
             }
         }
 
-    override suspend fun refreshToken(refreshToken: RefreshToken): Result<AuthResult> {
-        // Implementation for token refresh - placeholder for future enhancement
-        return Result.failure(DomainException.UnknownError("Refresh token not implemented"))
-    }
+    override suspend fun register(credentials: LoginCredentials): Result<AuthResult> =
+        withContext(dispatcher) {
+            try {
+                val response = apiService.register(credentials.toDto())
 
-    override suspend fun logout(): Result<Unit> {
-        // Implementation for logout API call - placeholder for future enhancement
-        return Result.success(Unit)
-    }
+                when {
+                    response.isSuccessful -> {
+                        val responseBody = response.body()
+                        if (responseBody != null) {
+                            Result.success(responseBody.toDomain())
+                        } else {
+                            Result.failure(DomainException.UnknownError("Empty response body"))
+                        }
+                    }
+                    response.code() == HTTP_CONFLICT -> {
+                        Result.failure(DomainException.ValidationError(listOf("User already exists")))
+                    }
+                    response.code() in HTTP_SERVER_ERROR_RANGE -> {
+                        Result.failure(DomainException.ServerError("Server error: ${response.code()}"))
+                    }
+                    else -> {
+                        Result.failure(DomainException.NetworkError("Network error: ${response.code()}"))
+                    }
+                }
+            } catch (_: IOException) {
+                Result.failure(DomainException.NetworkError("Network connection failed"))
+            } catch (exception: Exception) {
+                Result.failure(DomainException.UnknownError(exception.message ?: "Unknown error occurred"))
+            }
+        }
 
-    override suspend fun isUserAuthenticated(): Boolean {
-        // Since this is the network repository implementation,
-        // we delegate authentication checking to the token and user repositories
-        // This method serves as a fallback and typically returns false for network-only checks
-        return false
-    }
+    override suspend fun refreshToken(): Result<TokenPair> =
+        withContext(dispatcher) {
+            try {
+                // In a real implementation, you would get the current refresh token from secure storage
+                val currentRefreshToken = "Bearer current_refresh_token" // Placeholder
+                val response = apiService.refreshToken(currentRefreshToken)
+
+                when {
+                    response.isSuccessful -> {
+                        val responseBody = response.body()
+                        if (responseBody != null) {
+                            Result.success(responseBody.toDomain())
+                        } else {
+                            Result.failure(DomainException.UnknownError("Empty response body"))
+                        }
+                    }
+                    response.code() == HTTP_UNAUTHORIZED -> {
+                        Result.failure(DomainException.AuthenticationError("Refresh token expired"))
+                    }
+                    response.code() in HTTP_SERVER_ERROR_RANGE -> {
+                        Result.failure(DomainException.ServerError("Server error: ${response.code()}"))
+                    }
+                    else -> {
+                        Result.failure(DomainException.NetworkError("Network error: ${response.code()}"))
+                    }
+                }
+            } catch (_: IOException) {
+                Result.failure(DomainException.NetworkError("Network connection failed"))
+            } catch (exception: Exception) {
+                Result.failure(DomainException.UnknownError(exception.message ?: "Unknown error occurred"))
+            }
+        }
+
+    override suspend fun logout(): Result<Unit> =
+        withContext(dispatcher) {
+            try {
+                // In a real implementation, you would get the current access token from secure storage
+                val currentAccessToken = "Bearer current_access_token" // Placeholder
+                val response = apiService.logout(currentAccessToken)
+
+                when {
+                    response.isSuccessful -> {
+                        Result.success(Unit)
+                    }
+                    response.code() in HTTP_SERVER_ERROR_RANGE -> {
+                        Result.failure(DomainException.ServerError("Server error: ${response.code()}"))
+                    }
+                    else -> {
+                        Result.failure(DomainException.NetworkError("Network error: ${response.code()}"))
+                    }
+                }
+            } catch (_: IOException) {
+                Result.failure(DomainException.NetworkError("Network connection failed"))
+            } catch (exception: Exception) {
+                Result.failure(DomainException.UnknownError(exception.message ?: "Unknown error occurred"))
+            }
+        }
 
     companion object {
         private const val HTTP_UNAUTHORIZED = 401
+        private const val HTTP_CONFLICT = 409
         private val HTTP_SERVER_ERROR_RANGE = 500..599
     }
 }

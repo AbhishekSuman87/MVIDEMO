@@ -2,14 +2,16 @@
  * Data Transfer Objects (DTOs) for API communication
  * These handle serialization/deserialization and map to domain entities
  */
+@file:OptIn(kotlinx.serialization.InternalSerializationApi::class)
+
 package com.cap.mvi_demo.features.auth.data.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import com.cap.mvi_demo.features.auth.domain.entities.User
-import com.cap.mvi_demo.features.auth.domain.entities.AccessToken
-import com.cap.mvi_demo.features.auth.domain.entities.RefreshToken
+import com.cap.mvi_demo.features.auth.domain.entities.LoginCredentials
 import com.cap.mvi_demo.features.auth.domain.repositories.AuthResult
+import com.cap.mvi_demo.features.auth.domain.repositories.TokenPair
 
 /**
  * Login request DTO matching API contract
@@ -35,6 +37,10 @@ data class LoginRequestDto(
 data class LoginResponseDto(
     @SerialName("access_token")
     val accessToken: String = "",
+    @SerialName("refresh_token")
+    val refreshToken: String = "",
+    @SerialName("expires_in")
+    val expiresIn: Long = 3600L,
     @SerialName("UserId")
     val userId: Int = 0,
     @SerialName("RoleID")
@@ -48,85 +54,49 @@ data class LoginResponseDto(
     @SerialName("LastScrId")
     val lastScrId: String = "",
     @SerialName("Subscriber")
-    val subscriber: Int = 0,
-    @SerialName("Modules")
-    val modules: String = "",
-    @SerialName("Notes")
-    val notes: String = "",
-    @SerialName("Surveys")
-    val surveys: String = "",
-    @SerialName("hwScore")
-    val hwScore: String = "",
-    @SerialName("hwPrevScore")
-    val hwPrevScore: String = "",
-    @SerialName("Streak")
-    val streak: String = "",
-    @SerialName("WkDays")
-    val wkDays: String = "",
-    @SerialName("WkHours")
-    val wkHours: String = "",
-    @SerialName("IsCoach")
-    val isCoach: Boolean = false,
-    @SerialName("Email")
-    val email: String = "",
-    @SerialName("Errors")
-    val errors: String = "",
-    @SerialName("ActKeys")
-    val actKeys: List<String> = emptyList(),
-    @SerialName("BkMrkScrs")
-    val bkMrkScrs: List<String> = emptyList(),
-    @SerialName("refresh_token")
-    val refreshToken: String = "",
-    @SerialName("NoOfVisits")
-    val noOfVisits: Int = 0
+    val subscriber: Int = 0
 )
 
 /**
- * Extension functions for mapping DTOs to domain entities
- * Following Single Responsibility Principle for data transformation
+ * Refresh token response DTO
  */
-fun LoginResponseDto.toDomain(): AuthResult {
-    if (errors.isNotEmpty()) {
-        throw Exception(errors)
-    }
+@Serializable
+data class RefreshTokenResponseDto(
+    @SerialName("access_token")
+    val accessToken: String,
+    @SerialName("refresh_token")
+    val refreshToken: String,
+    @SerialName("expires_in")
+    val expiresIn: Long = 3600L
+)
 
-    return AuthResult(
-        user = User(
-            userId = userId,
-            roleId = roleId,
-            name = name,
-            email = email,
-            points = points,
-            lastVisit = lastVisit,
-            lastScrId = lastScrId,
-            subscriber = subscriber,
-            modules = modules,
-            notes = notes,
-            surveys = surveys,
-            hwScore = hwScore,
-            hwPrevScore = hwPrevScore,
-            streak = streak,
-            wkDays = wkDays,
-            wkHours = wkHours,
-            isCoach = isCoach,
-            noOfVisits = noOfVisits,
-            actKeys = actKeys,
-            bkMrkScrs = bkMrkScrs
-        ),
-        accessToken = AccessToken(accessToken),
-        refreshToken = RefreshToken(refreshToken)
-    )
-}
+// Mapping extensions from DTO to Domain
+fun LoginResponseDto.toDomain(): AuthResult = AuthResult(
+    user = User(
+        id = userId.toString(),
+        name = name,
+        email = "", // Not provided in response, would need separate call
+        roleId = roleId,
+        points = points,
+        lastVisit = lastVisit,
+        isSubscriber = subscriber == 1
+    ),
+    accessToken = accessToken,
+    refreshToken = refreshToken,
+    expiresIn = expiresIn
+)
 
-/**
- * Extension functions for mapping domain entities to DTOs
- */
-fun com.cap.mvi_demo.features.auth.domain.entities.LoginCredentials.toDto(): LoginRequestDto {
-    return LoginRequestDto(
-        email = email.value,
-        password = password.value,
-        device = com.cap.mvi_demo.core.common.AppConstants.DEVICE_TYPE,
-        vCode = com.cap.mvi_demo.core.common.AppConstants.DEFAULT_VCODE,
-        progId = com.cap.mvi_demo.core.common.AppConstants.DEFAULT_PROG_ID
-    )
-}
+fun RefreshTokenResponseDto.toDomain(): TokenPair = TokenPair(
+    accessToken = accessToken,
+    refreshToken = refreshToken,
+    expiresIn = expiresIn
+)
+
+// Mapping extensions from Domain to DTO
+fun LoginCredentials.toDto(): LoginRequestDto = LoginRequestDto(
+    email = email.value, // Extract string value from Email value class
+    password = password.value, // Extract string value from Password value class
+    device = "Android", // Default device type
+    vCode = "", // Can be empty for basic login
+    progId = "MVI_DEMO" // Application identifier
+)

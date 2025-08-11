@@ -1,15 +1,11 @@
-/**
- * MVI state, intent, and effect definitions for login feature
- * Following Clean Architecture presentation layer patterns
- */
 package com.cap.mvi_demo.features.auth.presentation.login
 
 import com.cap.mvi_demo.core.domain.exceptions.DomainException
 import com.cap.mvi_demo.features.auth.domain.entities.User
 
 /**
- * Login screen state following MVI pattern
- * Represents all possible UI states
+ * Login state following MVI pattern
+ * Represents all possible states of the login screen
  */
 sealed interface LoginState {
     object Idle : LoginState
@@ -22,8 +18,8 @@ sealed interface LoginState {
 }
 
 /**
- * Login user intents representing all possible user actions
- * Following Single Responsibility Principle
+ * Login intents following MVI pattern
+ * Represents all user actions on the login screen
  */
 sealed interface LoginIntent {
     data class UpdateEmail(val email: String) : LoginIntent
@@ -36,35 +32,31 @@ sealed interface LoginIntent {
 }
 
 /**
- * Login side effects for one-time events
- * Navigation and UI feedback that don't affect state
+ * Login effects following MVI pattern
+ * Represents one-time events that should trigger side effects
  */
 sealed interface LoginEffect {
     object NavigateToHome : LoginEffect
     object NavigateToForgotPassword : LoginEffect
     data class ShowMessage(val message: String) : LoginEffect
-    data class ShowError(val message: String?) : LoginEffect
+    data class ShowError(val message: String) : LoginEffect
 }
 
 /**
- * UI state for form inputs
- * Separate from business state for better separation of concerns
+ * Login form state
+ * Represents the current state of form fields and validation
  */
 data class LoginFormState(
     val email: String = "",
     val password: String = "",
-    val isPasswordVisible: Boolean = false,
     val emailError: String? = null,
     val passwordError: String? = null,
+    val isPasswordVisible: Boolean = false,
     val isLoading: Boolean = false
 ) {
-    /**
-     * Business rule: Form is valid when both fields have content
-     */
-    fun isValid(): Boolean = email.isNotBlank() && password.isNotBlank()
-
-    /**
-     * Business rule: Enable login button when form is valid and not loading
-     */
-    fun canSubmit(): Boolean = isValid() && !isLoading
+    fun canSubmit(): Boolean = email.isNotBlank() &&
+                              password.isNotBlank() &&
+                              emailError == null &&
+                              passwordError == null &&
+                              !isLoading
 }

@@ -8,9 +8,7 @@ import android.content.SharedPreferences
 import com.cap.mvi_demo.features.auth.domain.repositories.UserRepository
 import com.cap.mvi_demo.features.auth.domain.repositories.TokenRepository
 import com.cap.mvi_demo.features.auth.domain.entities.User
-import com.cap.mvi_demo.features.auth.domain.entities.AccessToken
-import com.cap.mvi_demo.features.auth.domain.entities.RefreshToken
-import com.cap.mvi_demo.core.common.AppConstants
+import com.cap.mvi_demo.core.constants.AppConstants
 import com.cap.mvi_demo.core.domain.exceptions.DomainException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +34,7 @@ class UserRepositoryImpl @Inject constructor(
             val userJson = Json.encodeToString(user)
             sharedPreferences.edit()
                 .putString(KEY_USER_DATA, userJson)
-                .putInt(AppConstants.USER_ID_KEY, user.userId)
+                .putString(AppConstants.USER_ID_KEY, user.userId)
                 .apply()
             Result.success(Unit)
         } catch (exception: Exception) {
@@ -58,7 +56,9 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun clearUserData(): Result<Unit> = withContext(dispatcher) {
+    override suspend fun updateUser(user: User): Result<Unit> = saveUser(user)
+
+    override suspend fun deleteUser(): Result<Unit> = withContext(dispatcher) {
         try {
             sharedPreferences.edit()
                 .remove(KEY_USER_DATA)
@@ -86,14 +86,14 @@ class TokenRepositoryImpl @Inject constructor(
 ) : TokenRepository {
 
     override suspend fun saveTokens(
-        accessToken: AccessToken,
-        refreshToken: RefreshToken
+        accessToken: String,
+        refreshToken: String
     ): Result<Unit> = withContext(dispatcher) {
         try {
             val timestamp = System.currentTimeMillis()
             sharedPreferences.edit()
-                .putString(AppConstants.ACCESS_TOKEN_KEY, accessToken.value)
-                .putString(AppConstants.REFRESH_TOKEN_KEY, refreshToken.value)
+                .putString(AppConstants.ACCESS_TOKEN_KEY, accessToken)
+                .putString(AppConstants.REFRESH_TOKEN_KEY, refreshToken)
                 .putLong(KEY_TOKEN_TIMESTAMP, timestamp)
                 .apply()
             Result.success(Unit)
@@ -102,27 +102,19 @@ class TokenRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getAccessToken(): Result<AccessToken?> = withContext(dispatcher) {
+    override suspend fun getAccessToken(): Result<String?> = withContext(dispatcher) {
         try {
             val token = sharedPreferences.getString(AppConstants.ACCESS_TOKEN_KEY, null)
-            if (token != null) {
-                Result.success(AccessToken(token))
-            } else {
-                Result.success(null)
-            }
+            Result.success(token)
         } catch (exception: Exception) {
             Result.failure(DomainException.UnknownError("Failed to retrieve access token"))
         }
     }
 
-    override suspend fun getRefreshToken(): Result<RefreshToken?> = withContext(dispatcher) {
+    override suspend fun getRefreshToken(): Result<String?> = withContext(dispatcher) {
         try {
             val token = sharedPreferences.getString(AppConstants.REFRESH_TOKEN_KEY, null)
-            if (token != null) {
-                Result.success(RefreshToken(token))
-            } else {
-                Result.success(null)
-            }
+            Result.success(token)
         } catch (exception: Exception) {
             Result.failure(DomainException.UnknownError("Failed to retrieve refresh token"))
         }

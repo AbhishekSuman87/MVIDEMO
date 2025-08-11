@@ -53,6 +53,7 @@ accompanist = "0.34.0"
 # Background Processing
 paging = "3.3.0"
 workManager = "2.9.0"
+firebaseBom = "33.1.2"
 
 [libraries]
 # AndroidX Core
@@ -104,6 +105,10 @@ androidx-security-crypto = { group = "androidx.security", name = "security-crypt
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
+# Firebase - Using BOM for version management
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-database-ktx = { group = "com.google.firebase", name = "firebase-database-ktx" }
 
 # UI Components
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashScreen" }

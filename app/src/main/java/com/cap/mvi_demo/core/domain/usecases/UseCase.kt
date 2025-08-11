@@ -1,19 +1,23 @@
-/**
- * Base use case interface following Single Responsibility Principle
- * Generic interface for all business logic operations
- */
 package com.cap.mvi_demo.core.domain.usecases
 
 /**
- * Generic use case interface for type-safe business operations
+ * Base use case interface following Clean Architecture principles
+ * All use cases should implement this interface for consistency
  */
-interface UseCase<in Input, out Output> {
-    suspend fun execute(input: Input): Result<Output>
+interface UseCase<in Params, out Result> {
+    suspend fun execute(params: Params): kotlin.Result<Result>
 }
 
 /**
- * Use case for operations without input parameters
+ * Use case for operations that don't require parameters
  */
-interface NoInputUseCase<out Output> {
-    suspend fun execute(): Result<Output>
+interface NoParamsUseCase<out Result> : UseCase<Unit, Result> {
+    suspend fun execute(): kotlin.Result<Result>
+
+    override suspend fun execute(params: Unit): kotlin.Result<Result> = execute()
 }
+
+/**
+ * Alias for NoParamsUseCase to maintain compatibility
+ */
+typealias NoInputUseCase<Result> = NoParamsUseCase<Result>
