@@ -13,13 +13,13 @@ object Dimensions {
     val MEDIUM_SPACING = 16.dp
     val LARGE_SPACING = 24.dp
     val EXTRA_LARGE_SPACING = 32.dp
-
+    
     // Padding
     val CONTENT_PADDING = 16.dp
     val CARD_PADDING = 12.dp
     val SCREEN_PADDING = 16.dp
     val BUTTON_PADDING = 16.dp
-
+    
     // Sizes
     val BUTTON_HEIGHT = 48.dp
     val ICON_SIZE_SMALL = 16.dp
@@ -28,11 +28,11 @@ object Dimensions {
     val PROGRESS_INDICATOR_SIZE = 20.dp
     val LOADING_INDICATOR_SIZE = 48.dp
     val EMPTY_STATE_ICON_SIZE = 72.dp
-
+    
     // Spacing between elements
     val BUTTON_SPACING = 8.dp
     val LIST_ITEM_SPACING = 4.dp
-
+    
     // Stroke and border widths
     val PROGRESS_STROKE_WIDTH = 2.dp
     val BORDER_WIDTH = 1.dp
